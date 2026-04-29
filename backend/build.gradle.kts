@@ -26,6 +26,7 @@ dependencies {
     implementation("org.jetbrains.exposed:exposed-core:0.55.0")
     implementation("org.jetbrains.exposed:exposed-dao:0.55.0")
     implementation("org.jetbrains.exposed:exposed-jdbc:0.55.0")
+    implementation("org.jetbrains.exposed:exposed-java-time:0.55.0")
     implementation("org.jetbrains.exposed:exposed-kotlin-datetime:0.55.0")
     implementation("com.zaxxer:HikariCP:6.0.0")
 
