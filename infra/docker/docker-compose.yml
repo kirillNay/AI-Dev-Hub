@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ai-dev-hub-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ai_dev_hub
+      POSTGRES_USER: hub
+      POSTGRES_PASSWORD: hub_secret
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hub -d ai_dev_hub"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ai-dev-hub-network
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    container_name: ai-dev-hub-litellm
+    ports:
+      - "4000:4000"
+    volumes:
+      - ../litellm/config.yaml:/app/config.yaml
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      DATABASE_URL: postgresql://hub:hub_secret@postgres:5432/ai_dev_hub
+    command: --config /app/config.yaml --port 4000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - ai-dev-hub-network
+
+  backend:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    container_name: ai-dev-hub-backend
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/ai_dev_hub
+      DB_DRIVER: org.postgresql.Driver
+      DB_USER: hub
+      DB_PASSWORD: hub_secret
+      LITELLM_URL: http://litellm:4000
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      OLLAMA_URL: http://host.docker.internal:11434
+    depends_on:
+      postgres:
+        condition: service_healthy
+      litellm:
+        condition: service_healthy
+    networks:
+      - ai-dev-hub-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  ai-dev-hub-network:
+    driver: bridge
