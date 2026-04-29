@@ -1,0 +1,21 @@
+ktor:
+  application:
+    modules:
+      - com.aidevhub.backend.ApplicationKt.module
+  deployment:
+    port: 8080
+    host: 0.0.0.0
+
+hub:
+  workspace: ~/AI-Dev-Hub
+  database:
+    url: jdbc:postgresql://localhost:5432/ai_dev_hub
+    driver: org.postgresql.Driver
+    user: hub
+    password: hub_secret
+    maxPoolSize: 10
+  litellm:
+    baseUrl: http://localhost:4000
+    apiKey: sk-local
+  ollama:
+    baseUrl: http://localhost:11434
