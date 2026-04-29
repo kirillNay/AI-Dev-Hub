@@ -1,6 +1,8 @@
 package com.aidevhub.backend
 
 import com.aidevhub.backend.config.loadConfig
+import com.aidevhub.backend.configs.ConfigsRepository
+import com.aidevhub.backend.configs.configsRoutes
 import com.aidevhub.backend.db.DatabaseFactory
 import com.aidevhub.backend.projects.ProjectsRepository
 import com.aidevhub.backend.projects.projectsRoutes
@@ -40,6 +42,7 @@ fun Application.module() {
 
 fun Application.configureRouting() {
     val projectsRepository = ProjectsRepository()
+    val configsRepository = ConfigsRepository()
 
     routing {
         get("/") {
@@ -52,5 +55,8 @@ fun Application.configureRouting() {
 
         // Projects routes
         projectsRoutes(projectsRepository)
+
+        // Configs routes
+        configsRoutes(configsRepository)
     }
 }
