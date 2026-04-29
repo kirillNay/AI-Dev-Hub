@@ -4,6 +4,7 @@ import com.aidevhub.backend.config.loadConfig
 import com.aidevhub.backend.configs.ConfigsRepository
 import com.aidevhub.backend.configs.configsRoutes
 import com.aidevhub.backend.db.DatabaseFactory
+import com.aidevhub.backend.links.linksRoutes
 import com.aidevhub.backend.projects.ProjectsRepository
 import com.aidevhub.backend.projects.projectsRoutes
 import io.ktor.serialization.kotlinx.json.*
@@ -37,10 +38,10 @@ fun Application.module() {
     }
 
     // Configure routing
-    configureRouting()
+    configureRouting(config)
 }
 
-fun Application.configureRouting() {
+fun Application.configureRouting(config: com.aidevhub.backend.config.AppConfig) {
     val projectsRepository = ProjectsRepository()
     val configsRepository = ConfigsRepository()
 
@@ -58,5 +59,8 @@ fun Application.configureRouting() {
 
         // Configs routes
         configsRoutes(configsRepository)
+
+        // Links routes
+        linksRoutes(projectsRepository, config)
     }
 }
