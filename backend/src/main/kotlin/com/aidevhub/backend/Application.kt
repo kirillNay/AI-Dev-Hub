@@ -7,6 +7,7 @@ import com.aidevhub.backend.db.DatabaseFactory
 import com.aidevhub.backend.links.linksRoutes
 import com.aidevhub.backend.projects.ProjectsRepository
 import com.aidevhub.backend.projects.projectsRoutes
+import com.aidevhub.backend.system.systemRoutes
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
@@ -50,9 +51,8 @@ fun Application.configureRouting(config: com.aidevhub.backend.config.AppConfig) 
             call.respondText("AI Dev Hub Backend v1.1.0 - Memory-First Architecture")
         }
 
-        get("/api/health") {
-            call.respondText("OK")
-        }
+        // System routes (health, info)
+        systemRoutes(config)
 
         // Projects routes
         projectsRoutes(projectsRepository)
